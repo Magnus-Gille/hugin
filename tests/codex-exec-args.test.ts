@@ -105,7 +105,7 @@ describe("Codex executor argv", () => {
     expect(result.exitCode).toBe(1);
     expect(mocks.spawnCalls).toEqual([{
       command: "codex",
-      args: ["exec", "--sandbox", "workspace-write", "-c", 'approval_policy="on-request"', "--skip-git-repo-check", "--", prompt],
+      args: ["exec", "--sandbox", "read-only", "-c", 'approval_policy="on-request"', "--skip-git-repo-check", "--", prompt],
     }]);
     __test__.resetState();
   });
@@ -145,21 +145,36 @@ describe("Codex executor argv", () => {
     const { codexExecArgs } = await import("../src/codex-sandbox.js");
     const args = codexExecArgs(context, "p");
     expect(args.includes("--skip-git-repo-check")).toBe(skip);
-    expect(args).toEqual(expect.arrayContaining(["--sandbox", "workspace-write", "-c", 'approval_policy="on-request"']));
+    expect(args).toEqual(expect.arrayContaining(["--sandbox", "read-only", "-c", 'approval_policy="on-request"']));
     expect(args.slice(-2)).toEqual(["--", "p"]);
     expect(args.join(" ")).not.toMatch(/bypass|danger|full-auto/);
   });
 
   it.each([
-    ["scratch", ["exec", "--sandbox", "workspace-write", "-c", 'approval_policy="on-request"', "--skip-git-repo-check", "--", "p"]],
-    ["repo:hugin", ["exec", "--sandbox", "workspace-write", "-c", 'approval_policy="on-request"', "--", "p"]],
-    ["/home/magnus/hugin-workspace/_scratch", ["exec", "--sandbox", "workspace-write", "-c", 'approval_policy="on-request"', "--skip-git-repo-check", "--", "p"]],
-    ["", ["exec", "--sandbox", "workspace-write", "-c", 'approval_policy="on-request"', "--skip-git-repo-check", "--", "p"]],
-    ["Repo:x", ["exec", "--sandbox", "workspace-write", "-c", 'approval_policy="on-request"', "--skip-git-repo-check", "--", "p"]],
+    ["scratch", ["exec", "--sandbox", "read-only", "-c", 'approval_policy="on-request"', "--skip-git-repo-check", "--", "p"]],
+    ["repo:hugin", ["exec", "--sandbox", "read-only", "-c", 'approval_policy="on-request"', "--", "p"]],
+    ["/home/magnus/hugin-workspace/_scratch", ["exec", "--sandbox", "read-only", "-c", 'approval_policy="on-request"', "--skip-git-repo-check", "--", "p"]],
+    ["", ["exec", "--sandbox", "read-only", "-c", 'approval_policy="on-request"', "--skip-git-repo-check", "--", "p"]],
+    ["Repo:x", ["exec", "--sandbox", "read-only", "-c", 'approval_policy="on-request"', "--skip-git-repo-check", "--", "p"]],
   ])("exact argv for context %j", async (context, expected) => {
     const { codexExecArgs, codexExecProbeArgs } = await import("../src/codex-sandbox.js");
     expect(codexExecArgs(context, "p")).toEqual(expected);
-    expect(codexExecProbeArgs()).toEqual([...codexExecArgs(undefined, "p").slice(0, -2), "--help"]);
+    expect(codexExecProbeArgs()).toEqual([...codexExecArgs(undefined, "p", "trusted-code").slice(0, -2), "--help"]);
+  });
+
+  it.each([
+    [undefined, "read-only"],
+    ["read-only", "read-only"],
+    ["", "read-only"],
+    ["TRUSTED-CODE", "read-only"],
+    ["danger-full-access", "read-only"],
+    ["trusted-code", "workspace-write"],
+  ])("permission profile %j maps to --sandbox %s (HUGIN-424)", async (profile, mode) => {
+    const { codexExecArgs } = await import("../src/codex-sandbox.js");
+    const args = codexExecArgs("repo:hugin", "p", profile);
+    expect(args[args.indexOf("--sandbox") + 1]).toBe(mode);
+    expect(args.filter((a) => a === "--sandbox")).toHaveLength(1);
+    expect(args.join(" ")).not.toMatch(/bypass|danger|full-auto/);
   });
 
   it("keeps a flag-shaped prompt after the terminator under a repo: context", async () => {
@@ -186,8 +201,28 @@ describe("Codex executor argv", () => {
     }, { taskNs: "tasks/codex-exec-args-repo", muninClient: {} as never });
     expect(mocks.spawnCalls).toEqual([{
       command: "codex",
-      args: ["exec", "--sandbox", "workspace-write", "-c", 'approval_policy="on-request"', "--", "p"],
+      args: ["exec", "--sandbox", "read-only", "-c", 'approval_policy="on-request"', "--", "p"],
     }]);
+    __test__.resetState();
+  });
+
+  it("spawns workspace-write only for an admitted trusted-code task (HUGIN-424)", async () => {
+    mocks.probeCodexSandbox.mockResolvedValue({
+      available: true,
+      checkedAt: new Date().toISOString(),
+      command: "codex sandbox -- /bin/true",
+    });
+    const { __test__ } = await import("../src/index.js");
+    __test__.resetState();
+    await __test__.executeCodexWithPreflightChecks({
+      runtime: "codex",
+      prompt: "p",
+      context: "repo:hugin",
+      permissionProfile: "trusted-code",
+      workingDir: tmp,
+      timeoutMs: 30_000,
+    }, { taskNs: "tasks/codex-exec-args-trusted", muninClient: {} as never });
+    expect(mocks.spawnCalls[0]?.args.slice(0, 3)).toEqual(["exec", "--sandbox", "workspace-write"]);
     __test__.resetState();
   });
 });

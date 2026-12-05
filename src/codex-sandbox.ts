@@ -35,6 +35,16 @@ export const CODEX_EXEC_BASE_ARGS: readonly string[] = [
 ];
 
 /**
+ * `--sandbox` value per task permission profile (HUGIN-424). Only an
+ * explicitly admitted `trusted-code` task (which requires `Capabilities: code`
+ * at parse time) may write; everything else, including an absent profile,
+ * runs `read-only`. Never widen beyond `workspace-write`.
+ */
+export function codexSandboxMode(permissionProfile?: string): "read-only" | "workspace-write" {
+  return permissionProfile === "trusted-code" ? "workspace-write" : "read-only";
+}
+
+/**
  * Codex refuses to start outside a git repository or trusted directory.
  * Non-repository task contexts (scratch, files, legacy paths) therefore add
  * this flag. It only disables that trust check; sandbox and approval options
@@ -42,10 +52,16 @@ export const CODEX_EXEC_BASE_ARGS: readonly string[] = [
  */
 export const CODEX_SKIP_GIT_REPO_CHECK_ARG = "--skip-git-repo-check";
 
-export function codexExecArgs(context: string | undefined, prompt: string): string[] {
+export function codexExecArgs(
+  context: string | undefined,
+  prompt: string,
+  permissionProfile?: string,
+): string[] {
   const managed = typeof context === "string" && context.startsWith("repo:");
+  const base = [...CODEX_EXEC_BASE_ARGS];
+  base[base.indexOf("--sandbox") + 1] = codexSandboxMode(permissionProfile);
   return [
-    ...CODEX_EXEC_BASE_ARGS,
+    ...base,
     ...(managed ? [] : [CODEX_SKIP_GIT_REPO_CHECK_ARG]),
     "--", prompt,
   ];
@@ -57,7 +73,7 @@ export function codexExecArgs(context: string | undefined, prompt: string): stri
  * `--help`. Derived from `codexExecArgs` so the two cannot drift.
  */
 export function codexExecProbeArgs(): string[] {
-  return [...codexExecArgs(undefined, "").slice(0, -2), "--help"];
+  return [...codexExecArgs(undefined, "", "trusted-code").slice(0, -2), "--help"];
 }
 
 export interface CodexSandboxProbeResult {

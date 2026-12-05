@@ -122,6 +122,9 @@ Do not invent fields from old plans—confirm parsing in `src/index.ts`,
   on answer quality.
 - Claude Agent SDK tasks default to `read-only`. `trusted-code` is effective only
   together with `Capabilities: code`, and only for trusted prompt/context.
+- Codex follows the same profile (HUGIN-424): `read-only` (the default) spawns
+  `codex exec --sandbox read-only`; only `trusted-code` together with `Capabilities: code`
+  spawns `--sandbox workspace-write`. Tasks that need Codex to write must declare both.
 - OpenCode similarly maps `read-only` to its plan agent and the trusted code pair to
   its build agent. It remains an explicit M5-backed coding lane.
 - A private orchestrator task must be rejected before any model call unless every
