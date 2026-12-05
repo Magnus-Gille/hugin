@@ -25,7 +25,8 @@ export const CODEX_SANDBOX_PROBE_COMMAND = "codex sandbox -- /bin/true";
 
 /**
  * Permission-bearing options of the task executor's `codex exec` call. The
- * executor spawns these followed by `--` and the prompt; the argument
+ * `trusted-code` form of the permission-bearing options (the `--help` self-test
+ * superset; real tasks use `codexSandboxMode`). The executor spawns these followed by `--` and the prompt; the argument
  * self-test runs the executor's option list (derived from `codexExecArgs`) followed by `--help`, so the two cannot
  * drift apart. Never substitute a bypass/unrestricted mode here.
  */
@@ -58,10 +59,9 @@ export function codexExecArgs(
   permissionProfile?: string,
 ): string[] {
   const managed = typeof context === "string" && context.startsWith("repo:");
-  const base = [...CODEX_EXEC_BASE_ARGS];
-  base[base.indexOf("--sandbox") + 1] = codexSandboxMode(permissionProfile);
   return [
-    ...base,
+    "exec", "--sandbox", codexSandboxMode(permissionProfile),
+    "-c", 'approval_policy="on-request"',
     ...(managed ? [] : [CODEX_SKIP_GIT_REPO_CHECK_ARG]),
     "--", prompt,
   ];
