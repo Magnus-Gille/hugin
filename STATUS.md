@@ -712,7 +712,7 @@ New fleet scripts: `~/.claude/skills/ticket-fleet/scripts/{run,continue}-ticket-
 
 **Shipped (all Codex/Sol cross-reviewed, all merged):** #179 (deploy-pi warning #153), #180
 (version-drift #123), #182 (hugin_list crowd-out #181), #185 (verifier-or-rubric warning #184);
-gille-inference pre-publication PRs (numbers not carried into the public history): id-addressable ledger, #200 fix, #229 fix, #119 fix,
+gille-inference pre-publication PRs (numbers not carried into the public history): id-addressable ledger, three bug fixes,
 ledger evidence honesty, shadow lane (by Codex) and taxonomy.
 
 **Harvest results (66-leaf two-plane join, ledger × product ratings):**
