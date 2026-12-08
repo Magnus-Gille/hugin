@@ -16,10 +16,10 @@ and verifier—not an enduring property of the machine or model family.
 
 | Task | Lane | Result | Independent quality gate | Interpretation |
 |---|---|---|---|---|
-| Heimdall #88 | M5/OpenCode | pre-publication Heimdall PR #122 (not carried into the public history) | 45 focused tests, 943 full Node tests, 29 Python tests, and lint passed | Positive evidence for bounded, well-specified, mechanically verifiable work |
-| Munin #170 repair, attempt 1 | M5/OpenCode | Exit 0 after operating in the wrong path; no repository change | Rejected | Harness completion is not semantic completion |
-| Munin #170 repair, attempt 2 | M5/OpenCode | Unsafe partial result after about 19 minutes | Rejected | Negative evidence for complex transactional repair/review convergence |
-| Munin #170 continuation | cloud Claude | PR [#206](https://github.com/Magnus-Gille/munin-memory/pull/206) | Implementation worked under an added adversarial test, but the submitted PR still lacked required regression coverage and needed cleanup | Even cloud completion requires an independent quality gate |
+| Heimdall task 88 (pre-publication number) | M5/OpenCode | pre-publication Heimdall PR #122 (not carried into the public history) | 45 focused tests, 943 full Node tests, 29 Python tests, and lint passed | Positive evidence for bounded, well-specified, mechanically verifiable work |
+| Munin task 170 (embedding-worker) repair, attempt 1 | M5/OpenCode | Exit 0 after operating in the wrong path; no repository change | Rejected | Harness completion is not semantic completion |
+| Munin task 170 repair, attempt 2 | M5/OpenCode | Unsafe partial result after about 19 minutes | Rejected | Negative evidence for complex transactional repair/review convergence |
+| Munin task 170 continuation | cloud Claude | PR [#206](https://github.com/Magnus-Gille/munin-memory/pull/206) | Implementation worked under an added adversarial test, but the submitted PR still lacked required regression coverage and needed cleanup | Even cloud completion requires an independent quality gate |
 | Cassette #3 | Codex under Hugin | No commands could run because the service sandbox blocked `AF_NETLINK` | Invalid capability evidence | Infrastructure failure must be excluded from model-quality conclusions; tracked by Hugin [#218](https://github.com/Magnus-Gille/hugin/issues/218) |
 
 ## Provisional routing hypothesis

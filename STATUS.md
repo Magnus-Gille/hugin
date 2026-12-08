@@ -335,7 +335,7 @@ No Harbor run, model call, learning import, route change, or promotion occurred.
   1 regression candidate, and 20 quarantined candidates.
 
 **Next:** package independent verifiers and complete the content-blind
-cross-client exposure lookup (gille-inference, pre-publication issue 257) before sealing any daily
+cross-client exposure lookup (gille-inference, pre-publication issue 257, not carried into the public history) before sealing any daily
 candidate as a holdout. Any future model-bearing Harbor campaign needs a new
 pre-inference declaration and separate review.
 
@@ -379,7 +379,7 @@ pre-inference declaration and separate review.
   evidence automatically.
 
 **Next:** let the daily harvester accumulate evidence without user work. Build
-the independent-verifier packager and complete that exposure lookup (gille-inference, pre-publication issue 257) before any
+the independent-verifier packager and complete that exposure lookup (gille-inference, pre-publication issue 257, not carried into the public history) before any
 candidate may become a sealed holdout. No Harbor run, learning import, route
 change, or promotion is automatic.
 
@@ -537,7 +537,7 @@ dataset, or enable automatic promotion.
   prefix caused the improvement. In the decisive results M5 reported
   `check.ran:false` even when the agent summary claimed TypeScript/tests passed;
   Hugin currently cannot prove which agent-side check command actually ran.
-  Fresh unseen cases from gille-inference #250 and content-blind agent tool/check
+  Fresh unseen cases from the gille-inference work (pre-publication issue 250, not carried into the public history) and content-blind agent tool/check
   execution telemetry are required before causal or promotion claims.
 - Two real transport failures sharpened the runner. An M5 start response was
   lost after the work had completed; the job was identified as
@@ -687,7 +687,7 @@ only content-blind evidence to Hugin. Old M5 results remain recordable but edit 
 explicitly unmeasured.
 
 Correction discovered during live preparation: there is no Wave 5 code-loop corpus, and
-gille-inference #201 is an unrelated chat-replay issue. The reproducible matched corpus is the
+the pre-publication gille-inference issue once cited for it was an unrelated chat-replay issue. The reproducible matched corpus is the
 existing ten-case Gate D battery. The owning M5 work (phase telemetry, immutable effective-execution
 metadata, and optional edit-deadline policy) is filed against gille-inference (pre-publication issue 247) and added to the
 Grimnir Roadmap with the exact wire contract.
@@ -712,8 +712,8 @@ New fleet scripts: `~/.claude/skills/ticket-fleet/scripts/{run,continue}-ticket-
 
 **Shipped (all Codex/Sol cross-reviewed, all merged):** #179 (deploy-pi warning #153), #180
 (version-drift #123), #182 (hugin_list crowd-out #181), #185 (verifier-or-rubric warning #184);
-gille-inference #228 (id-addressable ledger #227), #230 (#200), #231 (#229), #232 (#119), #237
-(ledger evidence honesty #233), #238 (shadow lane #234, by Codex), #242 (taxonomy #198).
+gille-inference pre-publication PRs (numbers not carried into the public history): id-addressable ledger, #200 fix, #229 fix, #119 fix,
+ledger evidence honesty, shadow lane (by Codex) and taxonomy.
 
 **Harvest results (66-leaf two-plane join, ledger × product ratings):**
 - `mellum` did 52 leaves (30 verified pass, 1 fail, 21 unverified); `qwen3-coder-next-80b` did all 6

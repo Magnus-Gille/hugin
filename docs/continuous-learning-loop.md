@@ -176,8 +176,8 @@ Broker review surface.
 
 ## First M5 iteration
 
-The original draft incorrectly referred to a "Wave 5" corpus and gille-inference #201. That issue
-is about chat-replay scoring and no such code-loop corpus exists. The reproducible baseline is the
+The original draft incorrectly referred to a "Wave 5" corpus and a pre-publication gille-inference issue. That issue
+was about chat-replay scoring and no such code-loop corpus exists. The reproducible baseline is the
 existing ten-case Gate D battery. The first controlled experiment should change only
 `agent-harness`:
 
