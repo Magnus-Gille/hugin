@@ -191,7 +191,7 @@ existing ten-case Gate D battery. The first controlled experiment should change 
   cost.
 
 The M5/gille-inference code-loop owner must emit the phase timing and work id. That owning-repo
-work is tracked by [gille-inference #247](https://github.com/Magnus-Gille/gille-inference/issues/247).
+work is owned by gille-inference and tracked in its Plane project (INFER); the pre-publication GitHub issue number was not carried into the public history.
 Until it is deployed, Hugin records final diff/check facts but deliberately leaves edit timing
 unmeasured, so this experiment remains `gathering` instead of manufacturing a conclusion.
 
