@@ -25,7 +25,8 @@ export const CODEX_SANDBOX_PROBE_COMMAND = "codex sandbox -- /bin/true";
 
 /**
  * Permission-bearing options of the task executor's `codex exec` call. The
- * executor spawns these followed by `--` and the prompt; the argument
+ * `trusted-code` form of the permission-bearing options (the `--help` self-test
+ * superset; real tasks use `codexSandboxMode`). The executor spawns these followed by `--` and the prompt; the argument
  * self-test runs the executor's option list (derived from `codexExecArgs`) followed by `--help`, so the two cannot
  * drift apart. Never substitute a bypass/unrestricted mode here.
  */
@@ -35,6 +36,16 @@ export const CODEX_EXEC_BASE_ARGS: readonly string[] = [
 ];
 
 /**
+ * `--sandbox` value per task permission profile (HUGIN-424). Only an
+ * explicitly admitted `trusted-code` task (which requires `Capabilities: code`
+ * at parse time) may write; everything else, including an absent profile,
+ * runs `read-only`. Never widen beyond `workspace-write`.
+ */
+export function codexSandboxMode(permissionProfile?: string): "read-only" | "workspace-write" {
+  return permissionProfile === "trusted-code" ? "workspace-write" : "read-only";
+}
+
+/**
  * Codex refuses to start outside a git repository or trusted directory.
  * Non-repository task contexts (scratch, files, legacy paths) therefore add
  * this flag. It only disables that trust check; sandbox and approval options
@@ -42,10 +53,15 @@ export const CODEX_EXEC_BASE_ARGS: readonly string[] = [
  */
 export const CODEX_SKIP_GIT_REPO_CHECK_ARG = "--skip-git-repo-check";
 
-export function codexExecArgs(context: string | undefined, prompt: string): string[] {
+export function codexExecArgs(
+  context: string | undefined,
+  prompt: string,
+  permissionProfile?: string,
+): string[] {
   const managed = typeof context === "string" && context.startsWith("repo:");
   return [
-    ...CODEX_EXEC_BASE_ARGS,
+    "exec", "--sandbox", codexSandboxMode(permissionProfile),
+    "-c", 'approval_policy="on-request"',
     ...(managed ? [] : [CODEX_SKIP_GIT_REPO_CHECK_ARG]),
     "--", prompt,
   ];
@@ -57,7 +73,7 @@ export function codexExecArgs(context: string | undefined, prompt: string): stri
  * `--help`. Derived from `codexExecArgs` so the two cannot drift.
  */
 export function codexExecProbeArgs(): string[] {
-  return [...codexExecArgs(undefined, "").slice(0, -2), "--help"];
+  return [...codexExecArgs(undefined, "", "trusted-code").slice(0, -2), "--help"];
 }
 
 export interface CodexSandboxProbeResult {
