@@ -335,7 +335,7 @@ No Harbor run, model call, learning import, route change, or promotion occurred.
   1 regression candidate, and 20 quarantined candidates.
 
 **Next:** package independent verifiers and complete the content-blind
-cross-client exposure lookup in gille-inference#257 before sealing any daily
+cross-client exposure lookup (gille-inference, pre-publication issue 257, not carried into the public history) before sealing any daily
 candidate as a holdout. Any future model-bearing Harbor campaign needs a new
 pre-inference declaration and separate review.
 
@@ -361,7 +361,7 @@ pre-inference declaration and separate review.
   omit repository metadata.
 - "No Hugin-local M5 evidence" deliberately does not claim global freshness.
   The owner-side, content-blind cross-client exposure lookup is routed to
-  [gille-inference#257](https://github.com/Magnus-Gille/gille-inference/issues/257).
+  the gille-inference owner (Plane project INFER; the pre-publication issue number was not carried into the public history).
 - Documentation: `docs/daily-exam-factory.md`. Validation: TypeScript build;
   focused 4 files / 55 tests; full suite 108 files / 1,768 tests; both exact CI
   shell suites; CLI help; `git diff --check`.
@@ -379,7 +379,7 @@ pre-inference declaration and separate review.
   evidence automatically.
 
 **Next:** let the daily harvester accumulate evidence without user work. Build
-the independent-verifier packager and complete gille-inference#257 before any
+the independent-verifier packager and complete that exposure lookup (gille-inference, pre-publication issue 257, not carried into the public history) before any
 candidate may become a sealed holdout. No Harbor run, learning import, route
 change, or promotion is automatic.
 
@@ -537,7 +537,7 @@ dataset, or enable automatic promotion.
   prefix caused the improvement. In the decisive results M5 reported
   `check.ran:false` even when the agent summary claimed TypeScript/tests passed;
   Hugin currently cannot prove which agent-side check command actually ran.
-  Fresh unseen cases from gille-inference #250 and content-blind agent tool/check
+  Fresh unseen cases from the gille-inference work (pre-publication issue 250, not carried into the public history) and content-blind agent tool/check
   execution telemetry are required before causal or promotion claims.
 - Two real transport failures sharpened the runner. An M5 start response was
   lost after the work had completed; the job was identified as
@@ -687,12 +687,12 @@ only content-blind evidence to Hugin. Old M5 results remain recordable but edit 
 explicitly unmeasured.
 
 Correction discovered during live preparation: there is no Wave 5 code-loop corpus, and
-gille-inference #201 is an unrelated chat-replay issue. The reproducible matched corpus is the
+the pre-publication gille-inference issue once cited for it was an unrelated chat-replay issue. The reproducible matched corpus is the
 existing ten-case Gate D battery. The owning M5 work (phase telemetry, immutable effective-execution
-metadata, and optional edit-deadline policy) is filed as gille-inference #247 and added to the
+metadata, and optional edit-deadline policy) is filed against gille-inference (pre-publication issue 247) and added to the
 Grimnir Roadmap with the exact wire contract.
 
-The first live Gate D run remains blocked on #247 and an owner key provisioned through `m5-auth`;
+The first live Gate D run remains blocked on that gille-inference work (pre-publication issue 247) and an owner key provisioned through `m5-auth`;
 neither boundary was bypassed. After those prerequisites and Hugin deployment, dry-run the ten-case
 Gate D manifest with two holdouts, then compare the current 13-turn champion against the identical
 turn-6 edit-deadline challenger. Keep the champion unless every protected paired gate passes.
@@ -712,8 +712,8 @@ New fleet scripts: `~/.claude/skills/ticket-fleet/scripts/{run,continue}-ticket-
 
 **Shipped (all Codex/Sol cross-reviewed, all merged):** #179 (deploy-pi warning #153), #180
 (version-drift #123), #182 (hugin_list crowd-out #181), #185 (verifier-or-rubric warning #184);
-gille-inference #228 (id-addressable ledger #227), #230 (#200), #231 (#229), #232 (#119), #237
-(ledger evidence honesty #233), #238 (shadow lane #234, by Codex), #242 (taxonomy #198).
+gille-inference pre-publication PRs (numbers not carried into the public history): id-addressable ledger, three bug fixes,
+ledger evidence honesty, shadow lane (by Codex) and taxonomy.
 
 **Harvest results (66-leaf two-plane join, ledger × product ratings):**
 - `mellum` did 52 leaves (30 verified pass, 1 fail, 21 unverified); `qwen3-coder-next-80b` did all 6
@@ -811,7 +811,7 @@ retrieve the M5 evidence row *by* the stored `ledgerId`. **M5's API cannot do th
 `recent[]` rows carry **no id field at all**, `?id=` / `?delegationId=` are accepted (HTTP 200) but
 **silently ignored**, and there is no `GET /ledger/:id` (404). Joining by id would need exactly the
 timestamp archaeology #163 exists to eliminate. Hugin's half is done and live-verified (the join key
-is durably stored). Filed as **[gille-inference#227](https://github.com/Magnus-Gille/gille-inference/issues/227)**;
+is durably stored). Filed against gille-inference as a pre-publication issue whose number was not carried into the public history (follow it in Plane project INFER);
 close #163 when that lands and the by-id join can be demonstrated end to end.
 
 ### #164 — Learning-loop health panel (PR [#178](https://github.com/Magnus-Gille/hugin/pull/178) → `287d473`)
