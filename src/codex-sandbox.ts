@@ -9,6 +9,7 @@
 
 import { execFile, type ExecFileException } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { checkCodexAuthExpiry, type CodexAuthExpiryOptions } from "./codex-auth-expiry.js";
 import type { FailureClassification } from "./failure-classification.js";
 import {
   buildFrictionContent,
@@ -88,6 +89,8 @@ export interface CodexSandboxProbeOptions {
   timeoutMs?: number;
   now?: () => Date;
   execFileImpl?: typeof execFile;
+  /** Overrides for the model-free login-expiry check (HUGIN-425); tests only. */
+  authExpiry?: CodexAuthExpiryOptions;
 }
 
 function boundedDiagnostic(stdout: string, stderr: string): string {
@@ -148,6 +151,17 @@ export async function probeCodexSandbox(
       command: CODEX_SANDBOX_PROBE_COMMAND,
       failureKind: CODEX_SANDBOX_FAILURE_KIND,
       reason: `${prefix}: ${diagnostic}`,
+    };
+  }
+  // Login expiry (HUGIN-425): only a positively expired access token blocks; unknown fails open.
+  const auth = checkCodexAuthExpiry({ now, ...options.authExpiry });
+  if (auth.state === "expired") {
+    return {
+      available: false,
+      checkedAt: now().toISOString(),
+      command: CODEX_SANDBOX_PROBE_COMMAND,
+      failureKind: CODEX_SANDBOX_FAILURE_KIND,
+      reason: `Codex login expired ${Math.abs(auth.minutesLeft ?? 0)} minutes ago: re-login needed on this host (owner action; Hugin never logs in)`,
     };
   }
   return {
