@@ -4,7 +4,9 @@ import {
   AUTH_FAILURE_TAG,
   DEPS_DRIFT_FAILURE_KIND,
   DEPS_DRIFT_FAILURE_TAG,
+  CODEX_AUTH_EXPIRED_FAILURE_KIND,
   classifyClaudeFailure,
+  classifyCodexFailure,
   driftFailureClassification,
 } from "../src/failure-classification.js";
 
@@ -92,5 +94,29 @@ describe("driftFailureClassification", () => {
     expect(result.kind).toBe(DEPS_DRIFT_FAILURE_KIND);
     expect(result.tag).toBe(DEPS_DRIFT_FAILURE_TAG);
     expect(result.reason).toMatch(/restart the worker/i);
+  });
+});
+
+describe("classifyCodexFailure (HUGIN-425)", () => {
+  it("classifies the observed refresh-token failure as an expired login", () => {
+    const out = "ERROR: Failed to refresh token: 401 Unauthorized: {\"error\":\"token_expired\"}\nmunin_memory: OAuth authorization required";
+    const result = classifyCodexFailure(out);
+    expect(result?.kind).toBe(CODEX_AUTH_EXPIRED_FAILURE_KIND);
+    expect(result?.tag).toBe(AUTH_FAILURE_TAG);
+    expect(result?.reason).toMatch(/re-login needed/);
+    // Distinct from the Claude credential kind so the Claude auth alarm never fires on it.
+    expect(result?.kind).not.toBe(AUTH_FAILURE_KIND);
+  });
+  it.each([
+    "task printed: token_expired",
+    "HTTP 401 from the customer's API",
+    "Failed to refresh token: 500",
+    "",
+  ])("does not classify %j", (out) => {
+    expect(classifyCodexFailure(out)).toBeNull();
+  });
+  it("handles null/undefined", () => {
+    expect(classifyCodexFailure(null)).toBeNull();
+    expect(classifyCodexFailure(undefined)).toBeNull();
   });
 });
