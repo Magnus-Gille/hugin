@@ -109,6 +109,8 @@ describe("classifyCodexFailure (HUGIN-425)", () => {
   });
   it.each([
     "task printed: token_expired",
+    "  > Failed to refresh token: 401 (quoted from a file the task printed)",
+    "// comment: Failed to refresh token: 401",
     "HTTP 401 from the customer's API",
     "Failed to refresh token: 500",
     "",

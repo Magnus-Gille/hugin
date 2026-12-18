@@ -114,10 +114,10 @@ export function driftFailureClassification(): FailureClassification {
 /** Machine-readable failure kind for a Codex run whose ChatGPT login could not be refreshed. */
 export const CODEX_AUTH_EXPIRED_FAILURE_KIND = "CODEX_AUTH_EXPIRED";
 
-// Anchored to Codex's own refresh-failure envelope (HUGIN-425, observed 2026-11-28:
-// `Failed to refresh token: 401 ... token_expired`). A bare "401" or "token_expired"
-// mention in task output is deliberately not enough.
-const CODEX_AUTH_EXPIRED_PATTERN = /\bFailed to refresh token:\s*401\b/i;
+// Anchored to the start of a line, with Codex's optional `ERROR:` prefix (HUGIN-425,
+// observed 2026-11-28; see the ticket for the exact line). A bare "401" or
+// "token_expired" mention, or a quoted/indented copy of the line, is not enough.
+const CODEX_AUTH_EXPIRED_PATTERN = /^(?:ERROR:\s*)?Failed to refresh token:\s*401\b/im;
 
 /**
  * Classify a failed Codex task's captured output as an expired login. Post-run
@@ -134,7 +134,8 @@ export function classifyCodexFailure(
     kind: CODEX_AUTH_EXPIRED_FAILURE_KIND,
     tag: AUTH_FAILURE_TAG,
     reason:
-      "Codex could not refresh its ChatGPT login (HTTP 401 token_expired): re-login needed " +
-      "on this host (owner action; run `codex login` there). Tasks on this runtime will keep failing until then.",
+      "Codex could not refresh a login (HTTP 401): re-login needed on this host (owner action: " +
+      "`codex login`, and check the MCP login if the output also mentions OAuth authorization). " +
+      "Tasks on this runtime may keep failing until then.",
   };
 }
