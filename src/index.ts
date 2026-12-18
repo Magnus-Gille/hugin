@@ -98,6 +98,7 @@ import {
 } from "./code-health-capture.js";
 import {
   classifyClaudeFailure,
+  classifyCodexFailure,
   driftFailureClassification,
   AUTH_FAILURE_KIND,
   DEPS_DRIFT_FAILURE_KIND,
@@ -7554,7 +7555,9 @@ async function pollOnce(): Promise<{ hadTask: boolean; queueDepth: number }> {
           ? sdkPreflightFailureKind === DEPS_DRIFT_FAILURE_KIND
             ? driftFailureClassification()
             : classifyClaudeFailure(output)
-          : null
+          : isCodex
+            ? classifyCodexFailure(output)
+            : null
       : null;
     if (failureClassification) {
       await munin.log(
