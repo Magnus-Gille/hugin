@@ -56,7 +56,7 @@ and journal rows but are rejected at submission until an executor ships.
 
 | Alias | Family | Harness | Backing model | Host | Runtime | Notes |
 |---|---|---|---|---|---|---|
-| `tiny` | one-shot | — | `qwen2.5:3b` | Pi (huginmunin.local) | ollama | Only viable Pi model per ollama-performance-spike |
+| `tiny` | one-shot | — | `qwen2.5:3b` | Pi (retired 2026-11-28) | ollama | **Retired** on `huginmunin` (GRIM-204, grimnir#241); kept parseable for historical envelopes/journal rows only (`OLLAMA_PI_URL` defaults to disabled). |
 | `medium` | one-shot | — | `qwen3:14b` | MBA via Tailscale | ollama | Validated in aider eval. **Registry currently defaults laptop to `qwen3.5:35b-a3b`, which the eval found unreliable — registry default needs follow-up fix; alias pins to working model.** |
 | `large-reasoning` | one-shot | — | `gpt-oss-120b` @ reasoning level `medium` | OpenRouter | openrouter | Studio proxy. Reasoning level pinned for v1; level routing deferred. |
 | `pi-large-coder` | harness | `pi` | `qwen/qwen3-coder-next` | Pi (harness) → OpenRouter (model) | pi-harness | Validated 2026-04-26: 5/6 strict, 6/6 lenient on aider eval. Headless one-shot via `pi -p ... --no-session`. Pi reads files via tool calls; output is a unified diff. |

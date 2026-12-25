@@ -133,9 +133,9 @@ export const RUNTIME_REGISTRY: readonly RuntimeDefinition[] = [
     provider: "ollama-local",
     egress: "local",
     zdrRequired: false,
-    // The Pi is the always-on control plane; its qwen2.5:3b is too limited
-    // to be a general auto-routed worker. Explicit-only: use Runtime: ollama
-    // + Ollama-host: pi to target it deliberately.
+    // Node-local Ollama on huginmunin was retired 2026-11-28 (GRIM-204, grimnir#241).
+    // Kept parseable for historical envelopes/journal rows; disabled by default unless
+    // OLLAMA_PI_URL is explicitly configured.
     autoEligible: false,
     family: "one-shot",
   },
