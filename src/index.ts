@@ -606,7 +606,7 @@ const config = {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean),
-  ollamaPiUrl: process.env.OLLAMA_PI_URL || "http://127.0.0.1:11434",
+  ollamaPiUrl: process.env.OLLAMA_PI_URL || "",
   ollamaLaptopUrl: process.env.OLLAMA_LAPTOP_URL || "",
   ollamaOrinUrl: process.env.OLLAMA_ORIN_URL || "",
   ollamaDefaultModel: process.env.OLLAMA_DEFAULT_MODEL || "qwen2.5:3b",
@@ -8889,7 +8889,9 @@ async function pollLoop(): Promise<void> {
   await rotateOldLogs();
 
   // Pre-warm ollama default model to avoid cold-start latency on first task (fire-and-forget)
-  warmModel(config.ollamaDefaultModel).catch(() => {});
+  if (config.ollamaPiUrl) {
+    warmModel(config.ollamaDefaultModel).catch(() => {});
+  }
 
   // Start the independent reaper so expired foreign leases get cleaned up even
   // while pollOnce is blocked on a long-running current task. The poll loop no

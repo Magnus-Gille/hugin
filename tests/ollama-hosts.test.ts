@@ -24,6 +24,19 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("configureHosts — pi retired (HUGIN-426)", () => {
+  it("does not add pi entry when piUrl is empty", async () => {
+    configureHosts({ piUrl: "", laptopUrl: "", orinUrl: "" });
+    expect(getHostStatus().map((h) => h.name)).not.toContain("pi");
+    expect(await resolveOllamaHost(undefined, "pi")).toBeNull();
+  });
+
+  it("still adds pi entry when piUrl is explicitly configured", () => {
+    configureHosts({ piUrl: "http://127.0.0.1:11434", laptopUrl: "", orinUrl: "" });
+    expect(getHostStatus().map((h) => h.name)).toContain("pi");
+  });
+});
+
 describe("configureHosts — orin", () => {
   it("does not add orin entry when orinUrl is empty", () => {
     configureHosts({ piUrl: "http://127.0.0.1:11434", laptopUrl: "", orinUrl: "" });

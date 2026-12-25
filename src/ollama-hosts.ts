@@ -28,7 +28,7 @@ const POSITIVE_CACHE_MS = 60 * 1_000; // 1 minute
 const hosts = new Map<string, OllamaHost>();
 
 let hostsConfig: OllamaHostsConfig = {
-  piUrl: "http://127.0.0.1:11434",
+  piUrl: "",
   laptopUrl: "",
   orinUrl: "",
 };
@@ -37,14 +37,16 @@ export function configureHosts(config: OllamaHostsConfig): void {
   hostsConfig = config;
   // Reset host entries so removed/disabled hosts do not persist across reconfiguration
   hosts.clear();
-  // Initialize host entries
-  hosts.set("pi", {
-    name: "pi",
-    baseUrl: config.piUrl,
-    available: false,
-    models: [],
-    lastChecked: 0,
-  });
+  // Initialize host entries (Pi-local Ollama retired 2026-11-28 per GRIM-204; opt-in only)
+  if (config.piUrl) {
+    hosts.set("pi", {
+      name: "pi",
+      baseUrl: config.piUrl,
+      available: false,
+      models: [],
+      lastChecked: 0,
+    });
+  }
   if (config.laptopUrl) {
     hosts.set("laptop", {
       name: "laptop",
@@ -126,7 +128,7 @@ export async function resolveOllamaHost(
     }
   }
 
-  // Try all hosts in priority order: pi first (always-on), then laptop, then orin
+  // Try all configured hosts in priority order: pi (if explicitly enabled), then laptop, then orin
   const order = ["pi", "laptop", "orin"];
   for (const name of order) {
     const host = hosts.get(name);
