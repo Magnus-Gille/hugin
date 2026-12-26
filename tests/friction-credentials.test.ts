@@ -28,16 +28,31 @@ describe("resolveMuninApiKey (HUGIN-418)", () => {
     ).toBe("tok-from-file");
   });
 
-  test("rejects group/world-readable credentials file without leaking contents", () => {
+  test("rejects relative path without falling back to MUNIN_API_KEY", () => {
+    expect(() =>
+      resolveMuninApiKey({
+        MUNIN_CREDENTIALS_FILE: "relative/creds.json",
+        MUNIN_API_KEY: "inline-legacy",
+      }),
+    ).toThrow(/absolute path/);
+  });
+
+  test("rejects group/world-readable credentials file without falling back", () => {
     const file = join(dir, "creds.json");
     writeFileSync(file, JSON.stringify({ auth_token: "secret-should-not-leak" }), { mode: 0o644 });
     chmodSync(file, 0o644);
 
-    expect(() => resolveMuninApiKey({ MUNIN_CREDENTIALS_FILE: file })).toThrow(/0600/);
-    expect(() => resolveMuninApiKey({ MUNIN_CREDENTIALS_FILE: file })).not.toThrow(/secret-should-not-leak/);
+    let message = "";
+    try {
+      resolveMuninApiKey({ MUNIN_CREDENTIALS_FILE: file, MUNIN_API_KEY: "inline-legacy" });
+    } catch (err) {
+      message = err instanceof Error ? err.message : String(err);
+    }
+    expect(message).toMatch(/0600/);
+    expect(message).not.toContain("secret-should-not-leak");
   });
 
-  test("rejects symlink credentials file", () => {
+  test("rejects symlink credentials file and directories", () => {
     const target = join(dir, "real.json");
     const link = join(dir, "link.json");
     writeFileSync(target, JSON.stringify({ auth_token: "tok" }), { mode: 0o600 });
@@ -45,18 +60,41 @@ describe("resolveMuninApiKey (HUGIN-418)", () => {
     symlinkSync(target, link);
 
     expect(() => resolveMuninApiKey({ MUNIN_CREDENTIALS_FILE: link })).toThrow(/regular file/);
+    expect(() => resolveMuninApiKey({ MUNIN_CREDENTIALS_FILE: dir })).toThrow(/regular file/);
   });
 
-  test("rejects invalid JSON and missing auth_token", () => {
+  test("rejects invalid JSON without leaking file contents or falling back", () => {
     const badJson = join(dir, "bad.json");
-    writeFileSync(badJson, "{nope", { mode: 0o600 });
+    writeFileSync(badJson, '{"auth_token": "secret-leak-probe', { mode: 0o600 });
     chmodSync(badJson, 0o600);
-    expect(() => resolveMuninApiKey({ MUNIN_CREDENTIALS_FILE: badJson })).toThrow(/valid JSON/);
 
+    let message = "";
+    try {
+      resolveMuninApiKey({ MUNIN_CREDENTIALS_FILE: badJson, MUNIN_API_KEY: "inline-legacy" });
+    } catch (err) {
+      message = err instanceof Error ? err.message : String(err);
+    }
+    expect(message).toMatch(/valid JSON/);
+    expect(message).not.toContain("secret-leak-probe");
+  });
+
+  test("rejects missing, non-string, or control-character auth_token", () => {
     const missingField = join(dir, "empty.json");
     writeFileSync(missingField, JSON.stringify({ token: "wrong-key" }), { mode: 0o600 });
     chmodSync(missingField, 0o600);
     expect(() => resolveMuninApiKey({ MUNIN_CREDENTIALS_FILE: missingField })).toThrow(/auth_token/);
+
+    const badCtrl = join(dir, "ctrl.json");
+    writeFileSync(badCtrl, JSON.stringify({ auth_token: "tok\r\nX-Injected: 1" }), { mode: 0o600 });
+    chmodSync(badCtrl, 0o600);
+    let message = "";
+    try {
+      resolveMuninApiKey({ MUNIN_CREDENTIALS_FILE: badCtrl });
+    } catch (err) {
+      message = err instanceof Error ? err.message : String(err);
+    }
+    expect(message).toMatch(/invalid characters/);
+    expect(message).not.toContain("X-Injected");
   });
 
   test("falls back to inline MUNIN_API_KEY when MUNIN_CREDENTIALS_FILE is unset", () => {
@@ -65,5 +103,8 @@ describe("resolveMuninApiKey (HUGIN-418)", () => {
 
   test("throws when neither credential source is provided", () => {
     expect(() => resolveMuninApiKey({})).toThrow(/MUNIN_CREDENTIALS_FILE or MUNIN_API_KEY/);
+    expect(() => resolveMuninApiKey({ MUNIN_API_KEY: "   " })).toThrow(
+      /MUNIN_CREDENTIALS_FILE or MUNIN_API_KEY/,
+    );
   });
 });
