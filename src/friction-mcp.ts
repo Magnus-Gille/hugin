@@ -7,7 +7,8 @@
  *
  * Required env:
  *   MUNIN_URL                       — e.g. http://localhost:3030
- *   MUNIN_API_KEY                   — Munin bearer token
+ *   MUNIN_CREDENTIALS_FILE          — path to mode-0600 JSON file with `{ "auth_token": "..." }`
+ *   (or legacy fallback: MUNIN_API_KEY — Munin bearer token)
  *
  * Optional env:
  *   HUGIN_FRICTION_TASK_ID          — auto-tag events with task id (injected by SDK executor)
@@ -22,6 +23,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { MuninClient } from "./munin-client.js";
+import { resolveMuninApiKey } from "./friction-credentials.js";
 import { buildFrictionTool } from "./friction/tool.js";
 import {
   createFrictionOutbox,
@@ -65,7 +67,15 @@ function readOptionalInteger(name: string): number | undefined {
 
 export async function main(): Promise<void> {
   const muninUrl = readRequiredEnv("MUNIN_URL");
-  const muninApiKey = readRequiredEnv("MUNIN_API_KEY");
+  let muninApiKey: string;
+  try {
+    muninApiKey = resolveMuninApiKey(process.env);
+  } catch (err: unknown) {
+    process.stderr.write(
+      `friction-mcp: ${err instanceof Error ? err.message : String(err)}\n`,
+    );
+    process.exit(1);
+  }
   const modelId = process.env.HUGIN_FRICTION_MODEL_ID?.trim() || "unknown";
   const taskId = process.env.HUGIN_FRICTION_TASK_ID;
   const writeTimeoutMs = readOptionalNumber("HUGIN_FRICTION_WRITE_TIMEOUT_MS", 2_000);
