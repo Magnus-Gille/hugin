@@ -1,12 +1,22 @@
-# Protect CI, review, deploy, and security-critical boundaries.
+# Protect CI, review, agent config, deploy, and security-critical boundaries.
 # Enforcement requires branch rules requiring code owner review (see GRIM-256).
 /.github/ @Magnus-Gille
+/.claude/ @Magnus-Gille
+/AGENTS.md @Magnus-Gille
+/CLAUDE.md @Magnus-Gille
+/REVIEW.md @Magnus-Gille
 /scripts/check.sh @Magnus-Gille
 /scripts/deploy-pi.sh @Magnus-Gille
+/scripts/deploy-pi.test.sh @Magnus-Gille
+/scripts/lib/claude-config-bootstrap.test.sh @Magnus-Gille
 /hugin.service @Magnus-Gille
 /systemd/ @Magnus-Gille
 /src/sensitivity.ts @Magnus-Gille
 /src/runtime-registry.ts @Magnus-Gille
 /src/artifact-delivery.ts @Magnus-Gille
+/src/task-helpers.ts @Magnus-Gille
+/src/task-signing.ts @Magnus-Gille
+/src/m5-provenance.ts @Magnus-Gille
 /package.json @Magnus-Gille
+/package-lock.json @Magnus-Gille
 /tsconfig.json @Magnus-Gille

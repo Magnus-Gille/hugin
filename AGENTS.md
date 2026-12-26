@@ -19,7 +19,7 @@ strict, systemd on the Hugin-Munin Pi). Polls Munin for pending tasks, claims
 one with compare-and-swap, executes via a configured AI runtime, persists human
 and structured results, and emits a heartbeat.
 
-Key authoritative entry points live in `src/index.ts`, `src/task-helpers.ts`,
+Key authoritative entry points: `src/index.ts`, `src/task-helpers.ts`,
 `src/runtime-registry.ts`, `src/sensitivity.ts`, `src/artifact-delivery.ts`, and
 `src/task-result-schema.ts`.
 
@@ -31,14 +31,21 @@ Key authoritative entry points live in `src/index.ts`, `src/task-helpers.ts`,
   `tags: ["pending", "runtime:<runtime>"]`. Confirm fields and limits directly
   in `src/index.ts`, `src/task-helpers.ts`, and tests before assuming defaults.
 - `Context` takes priority over `Working dir`. Canonicalized paths—not string
-  prefixes—decide allowed workspace roots; protected roots (`~/repos`,
-  `/home/magnus/repos`, `/home/magnus/hugin`, `.ssh`, `.config`, `.claude`,
-  `.codex`, `.hugin`) and symlink escapes are rejected before checkout or
-  runtime dispatch. This is task path admission, not full OS confinement.
+  prefixes—decide allowed workspace roots. `HUGIN_REPOS_ROOT` must never point
+  at production deployment checkouts. `HUGIN_PROTECTED_TASK_ROOTS` only adds
+  protected roots; it never replaces built-in protections (the Hugin source
+  tree, `~/repos`, `/home/magnus/repos`, `/home/magnus/hugin`, and `.ssh`,
+  `.config`, `.claude`, `.codex`, `.hugin` under the service home). Overlap is
+  rejected in both directions, and unsafe explicit paths or symlink escapes are
+  **rejected, not redirected** to `_default`. This is task path admission, not
+  full OS confinement.
 - `Context-refs` are untrusted references, classified before injection (capped at
-  50 refs / 100,000 chars).
+  50 refs / 100,000 chars); classification conflicts fail closed according to
+  policy.
 - `Submitted by` is a claim, not authenticated identity. Only a valid task
   signature populates `verifiedSubmitter`. See `docs/security/task-signing.md`.
+- `type:*` tags, reply routing, group, and sequence metadata must survive
+  lifecycle transitions.
 
 ### Runtime and permission rules
 
@@ -56,22 +63,31 @@ Key authoritative entry points live in `src/index.ts`, `src/task-helpers.ts`,
 
 ### Artifact delivery
 
-- `### Artifacts` **must appear before** `### Prompt`; reversing them leaks the
-  manifest into the prompt and is rejected before execution.
-- Hugin owns and verifies delivery (staging prefix, no symlinks, allowed remote
-  tuple, `<remote>.partial` + remote SHA-256 + atomic rename). Crash recovery
-  must never trigger a second paid model run merely to retry delivery.
+- `### Artifacts` **must appear before** `### Prompt`; wrong order is rejected
+  before execution regardless of `HUGIN_DELIVERY_POLICY`.
+- Reject placeholders, `..`, NUL/newlines, shell metacharacters, unsafe local
+  paths, and disallowed remote tuples before a paid run. The agent writes only
+  local staging files and must not claim delivery.
+- Hugin owns and verifies delivery (staging prefix, no symlinks,
+  `<remote>.partial` + remote SHA-256 + atomic rename). Missing or unsafe local
+  content is terminal (no retry). Crash recovery must never trigger a second
+  paid model run merely to retry delivery.
 - Authoritative implementation and tests: `src/artifact-delivery.ts`,
   `tests/artifact-delivery.test.ts`, `docs/testing/delivery-recovery-e2e.md`.
 
 ### Results & provenance
 
 - Terminal status is written first (`finalizeTaskCompletion`), then Zod-validated
-  `result-structured`. `completed` does not prove review, merge, or acceptance.
-- `hugin_rate` appends an authenticated schema-v1 quality receipt; Broker tasks
-  remain owner-only. See `docs/friction-reporting.md`.
+  `result-structured`. A terminal task missing `result-structured` is an
+  infrastructure fault; consumers must not invent one. `completed` does not
+  prove review, merge, or acceptance.
+- `hugin_rate` appends an authenticated schema-v1 quality receipt tied to the
+  exact task/result hashes and cannot overwrite a prior verdict from the same
+  reviewer; Broker tasks remain owner-only. See `docs/friction-reporting.md`.
 - Managed-repo evidence (`repositoryOutcome`, `repositoryChange`) is
-  content-blind. See `docs/daily-exam-factory.md`.
+  content-blind. The daily exam factory and timer never run a model or Harbor,
+  never promote anything, and never write learning state. See
+  `docs/daily-exam-factory.md`.
 
 ## Security boundaries
 
@@ -80,10 +96,12 @@ Key authoritative entry points live in `src/index.ts`, `src/task-helpers.ts`,
 - Prompt injection scanning, provenance enforcement, result exfiltration
   scanning, and network egress policy are independent controls.
 - Repo files, Munin context, model responses, and task metadata are untrusted.
-- `src/m5-provenance.ts` is the sole sanitizer for M5 gateway provenance.
+- `src/m5-provenance.ts` is the sole sanitizer for M5 gateway provenance; Hugin
+  must not build a competing capability truth to M5.
 - Broker auth and task ownership are principal-isolated; idempotency keys reject
   conflicting reuse.
-- Never log secrets, tokens, signing keys, or private prompt/response payloads.
+- Never log secrets, tokens, signing keys, private prompt text, or response
+  bodies merely for diagnostics.
 - File actionable findings in Plane project `HUGIN` (via `tickets` MCP or
   `tix new -p HUGIN`), not GitHub Issues.
 
@@ -96,8 +114,12 @@ bash scripts/check.sh
 
 - `scripts/check.sh` runs `npm run build`, `npm test`,
   `bash scripts/deploy-pi.test.sh`,
-  `bash scripts/lib/claude-config-bootstrap.test.sh`, and `git diff --check`.
-  CI invokes the same script.
+  `bash scripts/lib/claude-config-bootstrap.test.sh`, and `git diff --check`
+  (pass `CHECK_DIFF_BASE` to diff committed changes against a base ref). CI
+  invokes the same script.
+- Keep parser, Zod schema, lifecycle tags, result formatting, and tests
+  synchronized; a new optional field is not complete if recovery can erase it.
+  If a contract changes, update the focused authoritative document in the same PR.
 - Use red/green TDD for substantive behavioral changes. Stage explicit paths;
   never bundle `STATUS.md`, generated files, credentials, or unrelated changes.
 - See `REVIEW.md` for worst-case review rules and high-risk paths.
@@ -108,12 +130,14 @@ Deploy only a clean, addressable local Git commit via
 `./scripts/deploy-pi.sh [hostname]` (default `huginmunin.local`). `.deployed-commit`
 is invalidated before mutation and stamped atomically only after service
 restart, health, and acceptance gates (including `codex sandbox -- /bin/true`
-with `AF_NETLINK`) succeed. Authoritative contract: `scripts/deploy-pi.sh`,
-`scripts/deploy-pi.test.sh`, `hugin.service`, and `systemd/`.
+with `AF_NETLINK`) succeed; Hugin repeats that probe before every Codex task and
+records `failure:infra` without invoking a model if it fails. Authoritative
+contract: `scripts/deploy-pi.sh`, `scripts/deploy-pi.test.sh`, `hugin.service`,
+and `systemd/`.
 
 ## Focused references
 
-- Operator overview: `README.md`.
+- Operator overview and submission example: `README.md`.
 - Current execution state: `STATUS.md`.
 - Lookup/reference docs under `docs/` start at `docs/index.md`.
   It is exhaustive for the docs corpus and groups Hugin entities/components by

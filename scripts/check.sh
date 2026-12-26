@@ -18,6 +18,10 @@ echo "==> claude-config-bootstrap.test.sh"
 bash scripts/lib/claude-config-bootstrap.test.sh
 
 echo "==> git diff --check"
-git diff --check
+if [ -n "${CHECK_DIFF_BASE:-}" ]; then
+  git diff --check "${CHECK_DIFF_BASE}...HEAD"
+else
+  git diff --check
+fi
 
 echo "==> all checks passed"
