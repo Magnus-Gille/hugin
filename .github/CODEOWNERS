@@ -1,0 +1,12 @@
+# Protect CI, review, deploy, and security-critical boundaries.
+# Enforcement requires branch rules requiring code owner review (see GRIM-256).
+/.github/ @Magnus-Gille
+/scripts/check.sh @Magnus-Gille
+/scripts/deploy-pi.sh @Magnus-Gille
+/hugin.service @Magnus-Gille
+/systemd/ @Magnus-Gille
+/src/sensitivity.ts @Magnus-Gille
+/src/runtime-registry.ts @Magnus-Gille
+/src/artifact-delivery.ts @Magnus-Gille
+/package.json @Magnus-Gille
+/tsconfig.json @Magnus-Gille

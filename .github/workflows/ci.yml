@@ -22,10 +22,4 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run build
-
-      - run: npm test
-
-      - run: bash scripts/deploy-pi.test.sh
-
-      - run: bash scripts/lib/claude-config-bootstrap.test.sh
+      - run: bash scripts/check.sh
