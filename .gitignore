@@ -6,6 +6,8 @@ debate/*
 !debate/INDEX.md
 !debate/*-summary.md
 !debate/*-critique-log.json
-.claude/
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
 __pycache__/
 *.pyc
