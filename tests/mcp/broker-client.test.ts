@@ -304,4 +304,49 @@ describe("BrokerClient", () => {
         }),
     ).toThrowError(/not a valid URL/);
   });
+
+  it("retries list() and models() once on transient non-timeout network errors (HUGIN-400)", async () => {
+    const listFetch = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("ECONNRESET"))
+      .mockResolvedValueOnce(jsonResponse({ rows: [], total: 0 }));
+    const client = new BrokerClient({
+      baseUrl: "http://broker.test:3033",
+      bearerToken: "tk",
+      fetchImpl: listFetch as unknown as typeof fetch,
+    });
+    expect(await client.list({ limit: 3 })).toEqual({ rows: [], total: 0 });
+    expect(listFetch).toHaveBeenCalledTimes(2);
+
+    const modelsFetch = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("UND_ERR_SOCKET"))
+      .mockResolvedValueOnce(jsonResponse({ aliases: [] }));
+    const modelsClient = new BrokerClient({
+      baseUrl: "http://broker.test:3033",
+      bearerToken: "tk",
+      fetchImpl: modelsFetch as unknown as typeof fetch,
+    });
+    expect(await modelsClient.models()).toEqual({ aliases: [] });
+    expect(modelsFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not retry list() on timeout abort (HUGIN-400)", async () => {
+    const fetchImpl = vi.fn(async () => {
+      const err = new Error("aborted");
+      err.name = "AbortError";
+      throw err;
+    });
+    const client = new BrokerClient({
+      baseUrl: "http://broker.test:3033",
+      bearerToken: "tk",
+      requestTimeoutMs: 5,
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    });
+    await expect(client.list({ limit: 3 })).rejects.toMatchObject({
+      name: "BrokerNetworkError",
+      isTimeout: true,
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
 });

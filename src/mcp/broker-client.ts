@@ -37,7 +37,11 @@ export class BrokerHttpError extends Error {
 }
 
 export class BrokerNetworkError extends Error {
-  constructor(message: string, public readonly cause?: unknown) {
+  constructor(
+    message: string,
+    public readonly cause?: unknown,
+    public readonly isTimeout = false,
+  ) {
     super(message);
     this.name = "BrokerNetworkError";
   }
@@ -117,11 +121,25 @@ export class BrokerClient {
   }
 
   async list(payload: Record<string, unknown>): Promise<unknown> {
-    return this.post("/v1/delegate/list", payload);
+    return this.retryReadOnce(() => this.post("/v1/delegate/list", payload));
   }
 
   async models(): Promise<unknown> {
-    return this.get("/v1/delegate/models");
+    return this.retryReadOnce(() => this.get("/v1/delegate/models"));
+  }
+
+  /**
+   * Read-only endpoints may hit a stale keep-alive socket after a laptop
+   * network route change. Retry once on non-timeout network errors; never
+   * double-wait on a full requestTimeoutMs abort.
+   */
+  private async retryReadOnce<T>(op: () => Promise<T>): Promise<T> {
+    try {
+      return await op();
+    } catch (err) {
+      if (!(err instanceof BrokerNetworkError) || err.isTimeout) throw err;
+      return op();
+    }
   }
 
   async experimentCreate(payload: Record<string, unknown>): Promise<unknown> {
@@ -173,6 +191,7 @@ export class BrokerClient {
         throw new BrokerNetworkError(
           `request to ${path} timed out after ${this.requestTimeoutMs}ms`,
           err,
+          true,
         );
       }
       throw new BrokerNetworkError(
